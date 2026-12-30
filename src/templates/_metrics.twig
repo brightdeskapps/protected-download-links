@@ -1,0 +1,5 @@
+{% import '_includes/forms.twig' as forms %}
+{% set d = 'protected-download-links' %}
+<hr>
+{{ forms.lightswitchField({label: 'Share anonymous usage counts'|t(d), instructions: 'Off by default. If you turn it on, the control panel pages of this plugin send step counts and error codes to brightdeskapps.com. No content, names or addresses.'|t(d), id: 'metrics', name: 'metrics', on: settings.metrics}) }}
+<p class="light"><a href="https://brightdeskapps.com/craft/protected-downloads" target="_blank" rel="noopener">{{ 'Help'|t('protected-download-links') }}</a> · <a href="https://plugins.craftcms.com/protected-download-links/reviews" target="_blank" rel="noopener">{{ 'Write a review'|t(d) }}</a> · <a href="https://brightdeskapps.com/" target="_blank" rel="noopener">{{ 'More from BrightDesk'|t(d) }}</a></p>

@@ -1,0 +1,21 @@
+{% extends '_layouts/cp' %}
+{% import '_includes/forms.twig' as forms %}
+{% set d = 'protected-download-links' %}
+{% set title = row.id ? row.name : 'New'|t(d) ~ ': ' ~ 'Download link'|t(d) %}
+{% set crumbs = [{label: plugin.name|t(d), url: cpUrl(d)}] %}
+{% set fullPageForm = true %}
+{% block actionButton %}
+    {% block extraButtons %}{% endblock %}
+    <button type="submit" class="btn submit">{{ 'Save'|t('app') }}</button>
+{% endblock %}
+{% block content %}
+    {{ actionInput('protected-download-links/cp/save') }}
+    {{ hiddenInput('id', row.id) }}
+    {{ forms.textField({label: 'Name'|t('app'), id: 'name', name: 'name', value: row.name ?? '', errors: errors.name is defined ? [errors.name], required: true, autofocus: true, placeholder: 'Price list for Miller Dental'|t(d)}) }}
+    {% include 'protected-download-links/_fields' %}
+{% endblock %}
+{% block details %}
+    <div class="meta">{{ forms.lightswitchField({label: 'Enabled'|t('app'), id: 'enabled', name: 'enabled', on: row.enabled}) }}</div>
+    {% if row.id %}<div class="field"><button type="button" class="btn delete icon formsubmit" data-action="protected-download-links/cp/delete" data-confirm="{{ 'Delete this for good?'|t(d) }}">{{ 'Delete'|t('app') }}</button></div>{% endif %}
+    {% block side %}{% include ['protected-download-links/_side', 'protected-download-links/_empty'] %}{% endblock %}
+{% endblock %}

@@ -1,0 +1,11 @@
+.bd-note { max-width: 70ch; color: var(--medium-text-color, #596673); }
+.bd-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0 24px; }
+.bd-pair > .field { display: flex; flex-direction: column; margin: 0 0 24px !important; }
+.bd-pair > .field > .input { margin-block-start: auto; }
+.bd-scroll { overflow-x: auto; }
+.bd-num { text-align: end; font-variant-numeric: tabular-nums; }
+.bd-empty { padding: 48px 0; text-align: center; }
+.bd-bars { display: flex; align-items: flex-end; gap: 2px; height: 160px; border-block-end: 1px solid var(--gray-200, #cdd8e4); }
+.bd-bars > div { flex: 1; min-width: 2px; background: var(--gray-600, #596673); }
+.bd-figures { display: flex; flex-wrap: wrap; gap: 24px 48px; margin-block-end: 24px; }
+.bd-figures strong { display: block; font-size: 28px; line-height: 1.2; }

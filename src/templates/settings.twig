@@ -1,0 +1,9 @@
+{% import '_includes/forms.twig' as forms %}
+{% set d = 'protected-download-links' %}
+{{ forms.textField({label: 'First part of the address'|t(d), id: 'path', name: 'path', class: 'code', value: settings.path, errors: settings.getErrors('path'), instructions: 'Links look like https://example.com/download/… . Links that are already sent stop working after a change.'|t(d)}) }}
+{{ forms.textField({label: 'Links from templates are valid for minutes'|t(d), id: 'minutes', name: 'minutes', type: 'number', min: 1, value: settings.minutes, errors: settings.getErrors('minutes')}) }}
+{{ forms.textField({label: 'Own message for links that no longer work'|t(d), id: 'message', name: 'message', value: settings.message}) }}
+<h2>{{ 'In a template'|t(d) }}</h2>
+<pre class="code" style="white-space: pre-wrap">{% verbatim %}{% set file = entry.priceList.one() %}
+&lt;a href="{{ craft.protectedDownloads.url(file, {expires: '+2 hours', max: 3, user: true}) }}"&gt;Download&lt;/a&gt;{% endverbatim %}</pre>
+{% include 'protected-download-links/_metrics' %}

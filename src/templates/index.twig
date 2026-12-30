@@ -1,0 +1,12 @@
+{% extends '_layouts/cp' %}
+{% set d = 'protected-download-links' %}
+{% set title = plugin.name|t(d) %}
+{% block actionButton %}<a class="btn submit add icon" href="{{ cpUrl(d ~ '/new') }}">{{ 'New link'|t(d) }}</a>{% endblock %}
+{% block content %}
+<div data-bd-metrics="{{ plugin.settings.metrics ? 1 : 0 }}">
+{% if rows %}<div class="bd-scroll"><table class="data fullwidth"><thead><tr><th>{{ 'Name'|t('app') }}</th><th>{{ 'File'|t('app') }}</th><th>{{ 'Expires'|t(d) }}</th><th class="bd-num">{{ 'Downloads'|t(d) }}</th><th>{{ 'Last download'|t(d) }}</th><th></th></tr></thead><tbody>
+{% for r in rows %}<tr><th><span class="status {{ r.why in [null, 'login'] ? 'green' : 'red' }}"></span><a href="{{ cpUrl(d ~ '/' ~ r.id) }}">{{ r.name }}</a></th><td>{{ r.asset ? r.asset.filename : 'File is missing'|t(d) }}</td><td>{{ r.expires ? r.expires|datetime('short') : 'Never'|t(d) }}</td><td class="bd-num">{{ r.downloads }}{{ r.maxDownloads ? ' / ' ~ r.maxDownloads }}</td><td>{{ r.lastDownload ? r.lastDownload|datetime('short') }}</td><td><button type="button" class="btn small" data-bd-copy="{{ r.url }}" data-done="{{ 'Copied.'|t(d) }}">{{ 'Copy link'|t(d) }}</button></td></tr>{% endfor %}</tbody></table></div>
+{% else %}<div class="bd-empty"><h2>{{ 'Create your first link'|t(d) }}</h2><p>{{ 'Choose a file, until when it can be downloaded and how often. Then copy the link into an email.'|t(d) }}</p><p><a class="btn submit" href="{{ cpUrl(d ~ '/new') }}">{{ 'New link'|t(d) }}</a></p></div>{% endif %}
+{% if autoCount %}<p class="light">{{ 'Links made by your templates: {n}, downloads: {m}.'|t(d, {n: autoCount, m: autoDownloads}) }}</p>{% endif %}
+</div>
+{% endblock %}

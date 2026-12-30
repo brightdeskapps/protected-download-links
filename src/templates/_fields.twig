@@ -1,0 +1,14 @@
+{% import '_includes/forms.twig' as forms %}
+{% set d = 'protected-download-links' %}
+<div data-bd-metrics="{{ plugin.settings.metrics ? 1 : 0 }}"></div>
+{% if url %}<div class="field"><div class="heading"><label for="bd-url">{{ 'Link'|t(d) }}</label></div><div class="input flex"><input id="bd-url" class="text fullwidth code" readonly value="{{ url }}" style="flex: 1"><button type="button" class="btn" data-bd-copy="{{ url }}" data-done="{{ 'Copied.'|t(d) }}">{{ 'Copy link'|t(d) }}</button></div></div>{% endif %}
+{{ forms.elementSelectField({label: 'File'|t('app'), id: 'assetId', name: 'row[assetId]', elementType: 'craft\\elements\\Asset', elements: asset ? [asset] : [], limit: 1, single: true, required: true, errors: errors.assetId is defined ? [errors.assetId]}) }}
+{% if open %}<p class="warning has-icon"><span class="icon" aria-hidden="true"></span><span>{{ 'This volume has public URLs. Somebody who knows the address can open the file without this link. Turn off public URLs in the filesystem.'|t(d) }}</span></p>{% endif %}
+<div class="bd-pair">
+    {{ forms.dateTimeField({label: 'Expires'|t(d), id: 'expires', name: 'row[expires]', value: row.expires, instructions: 'Leave empty for no end.'|t(d)}) }}
+    {{ forms.textField({label: 'Highest number of downloads'|t(d), id: 'maxDownloads', name: 'row[maxDownloads]', type: 'number', min: 0, value: row.maxDownloads, instructions: 'Leave empty for no limit.'|t(d)}) }}
+</div>
+{{ forms.lightswitchField({label: 'Only for signed-in users'|t(d), id: 'needsLogin', name: 'row[needsLogin]', on: row.needsLogin}) }}
+{{ forms.elementSelectField({label: 'Only for this user'|t(d), id: 'userId', name: 'row[userId]', elementType: 'craft\\elements\\User', elements: person ? [person] : [], limit: 1, single: true}) }}
+{% if groups %}{{ forms.checkboxGroupField({label: 'Only for these user groups'|t(d), id: 'groups', name: 'row[groups]', values: row.groups, options: groups}) }}{% endif %}
+{% if log %}<hr><h2>{{ 'History'|t(d) }}</h2><table class="data"><thead><tr><th>{{ 'Date'|t('app') }}</th><th>{{ 'User'|t('app') }}</th><th>{{ 'Result'|t(d) }}</th></tr></thead><tbody>{% for l in log %}<tr><td>{{ (l.dateCreated ~ ' UTC')|datetime('short') }}</td><td>{{ l.username }}</td><td>{{ {ok: 'Downloaded', expired: 'Expired', used: 'Used up', login: 'Not signed in', person: 'Wrong user', off: 'Turned off', missing: 'File is missing'}[l.result]|t(d) }}</td></tr>{% endfor %}</tbody></table>{% endif %}

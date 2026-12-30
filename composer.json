@@ -1,0 +1,32 @@
+{
+  "name": "brightdesk/protected-download-links",
+  "description": "Protected Download Links",
+  "type": "craft-plugin",
+  "version": "1.0.0",
+  "license": "proprietary",
+  "authors": [
+    {
+      "name": "BrightDesk Apps",
+      "homepage": "https://brightdeskapps.com"
+    }
+  ],
+  "support": {
+    "email": "support@brightdeskapps.com",
+    "docs": "https://brightdeskapps.com/craft/protected-downloads"
+  },
+  "require": {
+    "php": ">=8.2",
+    "craftcms/cms": "^5.12.6"
+  },
+  "autoload": {
+    "psr-4": {
+      "brightdesk\\protecteddl\\": "src/"
+    }
+  },
+  "extra": {
+    "name": "Protected Download Links",
+    "handle": "protected-download-links",
+    "class": "brightdesk\\protecteddl\\Plugin",
+    "documentationUrl": "https://brightdeskapps.com/craft/protected-downloads"
+  }
+}
