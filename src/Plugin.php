@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace brightdesk\protecteddl;
 
+use brightdesk\protecteddl\migrations\m270102_000000_retire_replaced_links;
+use Craft;
 use craft\events\RegisterUrlRulesEvent;
 use craft\web\twig\variables\CraftVariable;
 use craft\web\UrlManager;
@@ -12,6 +14,17 @@ use yii\base\Event;
 final class Plugin extends Base
 {
     public bool $hasCpSection = true;
+    public string $schemaVersion = '1.0.1';
+
+    protected function afterInstall(): void
+    {
+        parent::afterInstall();
+        // Craft marks upgrade migrations applied on install. Run this addition on fresh tables too.
+        $migration = new m270102_000000_retire_replaced_links(['db' => Craft::$app->getDb()]);
+        if (!$migration->up()) {
+            throw new \RuntimeException('Could not prepare the download links table.');
+        }
+    }
 
     protected function cpRoutes(): array
     {

@@ -53,4 +53,5 @@ return [
     'Write a review' => 'Donner un avis',
     'Wrong user' => 'Mauvais utilisateur',
     'Protected Download Links' => 'Protected Download Links',
+    'This link was retired when its file was replaced.' => 'Ce lien a été désactivé lorsque le fichier a été remplacé.',
 ];

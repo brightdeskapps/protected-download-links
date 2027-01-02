@@ -53,4 +53,5 @@ return [
     'Write a review' => 'Write a review',
     'Wrong user' => 'Wrong user',
     'Protected Download Links' => 'Protected Download Links',
+    'This link was retired when its file was replaced.' => 'This link was retired when its file was replaced.',
 ];

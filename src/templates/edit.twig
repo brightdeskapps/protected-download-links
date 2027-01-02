@@ -6,7 +6,7 @@
 {% set fullPageForm = true %}
 {% block actionButton %}
     {% block extraButtons %}{% endblock %}
-    <button type="submit" class="btn submit">{{ 'Save'|t('app') }}</button>
+    {% if not (row.retired ?? false) %}<button type="submit" class="btn submit">{{ 'Save'|t('app') }}</button>{% endif %}
 {% endblock %}
 {% block content %}
     {{ actionInput('protected-download-links/cp/save') }}
@@ -15,7 +15,7 @@
     {% include 'protected-download-links/_fields' %}
 {% endblock %}
 {% block details %}
-    <div class="meta">{{ forms.lightswitchField({label: 'Enabled'|t('app'), id: 'enabled', name: 'enabled', on: row.enabled}) }}</div>
+    {% if not (row.retired ?? false) %}<div class="meta">{{ forms.lightswitchField({label: 'Enabled'|t('app'), id: 'enabled', name: 'enabled', on: row.enabled}) }}</div>{% endif %}
     {% if row.id %}<div class="field"><button type="button" class="btn delete icon formsubmit" data-action="protected-download-links/cp/delete" data-confirm="{{ 'Delete this for good?'|t(d) }}">{{ 'Delete'|t('app') }}</button></div>{% endif %}
     {% block side %}{% include ['protected-download-links/_side', 'protected-download-links/_empty'] %}{% endblock %}
 {% endblock %}

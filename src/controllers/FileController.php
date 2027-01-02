@@ -45,7 +45,7 @@ final class FileController extends Controller
                 $why = 'missing';
             }
         }
-        // A preview by a mail or chat program (HEAD) does not use up a download.
+        // HEAD requests do not consume a download. GET previews count like any other GET.
         $request = Craft::$app->getRequest();
         if ($why === null && !$request->getIsHead() && !Links::take($row)) {
             $why = 'used';

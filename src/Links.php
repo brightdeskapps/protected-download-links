@@ -14,6 +14,7 @@ use craft\helpers\Json;
 use craft\helpers\StringHelper;
 use craft\helpers\UrlHelper;
 use DateTime;
+use yii\web\ConflictHttpException;
 
 final class Links
 {
@@ -44,8 +45,8 @@ final class Links
         }
         $row['maxDownloads'] = $row['maxDownloads'] === null ? null : (int)$row['maxDownloads'];
         $row['userId'] = $row['userId'] === null ? null : (int)$row['userId'];
-        foreach (['enabled', 'needsLogin', 'auto'] as $key) {
-            $row[$key] = (bool)$row[$key];
+        foreach (['enabled', 'needsLogin', 'auto', 'retired'] as $key) {
+            $row[$key] = (bool)($row[$key] ?? false); // 'retired' is missing until the 1.0.1 migration has run
         }
         return $row;
     }
@@ -54,14 +55,23 @@ final class Links
     {
         $values = ['name' => mb_substr((string)($data['name'] ?? ''), 0, 250), 'assetId' => (int)$data['assetId'], 'enabled' => (bool)($data['enabled'] ?? true), 'expires' => ($data['expires'] ?? null) ? Db::prepareDateForDb($data['expires']) : null,
             'maxDownloads' => ($data['maxDownloads'] ?? null) ?: null, 'userId' => ($data['userId'] ?? null) ?: null, 'groups' => Json::encode(array_values((array)($data['groups'] ?? []))), 'needsLogin' => (bool)($data['needsLogin'] ?? false), 'auto' => (bool)($data['auto'] ?? false)];
-        if ($id) {
-            Db::update(self::TABLE, $values, ['id' => $id]);
-        } else {
-            $values['token'] = StringHelper::randomString(40);
-            Db::insert(self::TABLE, $values);
-            $id = (int)Craft::$app->getDb()->getLastInsertID(self::TABLE);
-        }
-        return self::get($id);
+        $db = Craft::$app->getDb();
+        return $db->transaction(static function () use ($db, $id, $values): array {
+            if ($id !== null) {
+                $query = (new Query())->from(self::TABLE)->where(['id' => $id])->createCommand($db);
+                $old = $db->createCommand($query->getSql() . ' FOR UPDATE', $query->params)->queryOne();
+                if (!$old || $old['retired']) {
+                    throw new ConflictHttpException();
+                }
+                if ((int)$old['assetId'] === $values['assetId']) {
+                    Db::update(self::TABLE, $values, ['id' => $id]);
+                    return self::get($id);
+                }
+                Db::update(self::TABLE, ['enabled' => false, 'retired' => true], ['id' => $id]);
+            }
+            Db::insert(self::TABLE, $values + ['token' => StringHelper::randomString(40)]);
+            return self::get((int)$db->getLastInsertID(self::TABLE));
+        });
     }
 
     public static function url(array $row): string
@@ -72,7 +82,7 @@ final class Links
     /** Reason why the link does not work for this visitor, or null when it does. */
     public static function refusal(array $row, ?User $user): ?string
     {
-        if (!$row['enabled']) {
+        if ($row['retired'] || !$row['enabled']) {
             return 'off';
         }
         if ($row['expires'] && $row['expires'] < new DateTime()) {
